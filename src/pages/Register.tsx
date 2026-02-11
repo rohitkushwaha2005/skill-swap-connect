@@ -26,7 +26,7 @@ const Register = () => {
     setIsLoading(true);
     try {
       await signUp(email, password, name);
-      navigate("/login");
+      navigate("/onboarding");
     } catch (err: any) {
       setError(err.message || "Failed to create account");
     } finally {

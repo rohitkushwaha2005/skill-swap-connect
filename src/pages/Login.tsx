@@ -21,7 +21,7 @@ const Login = () => {
     setIsLoading(true);
     try {
       await signIn(email, password);
-      navigate("/");
+      navigate("/dashboard");
     } catch (err: any) {
       setError(err.message || "Failed to sign in");
     } finally {
