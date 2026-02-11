@@ -1,12 +1,19 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const links = [
     { to: "/", label: "Home" },
@@ -15,32 +22,45 @@ const Navbar = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        scrolled
+          ? "border-border/60 bg-background/80 backdrop-blur-xl shadow-sm"
+          : "border-transparent bg-transparent"
+      }`}
+    >
       <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-foreground">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold text-foreground group">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary transition-transform duration-200 group-hover:scale-110">
             <span className="text-sm font-bold text-primary-foreground">S</span>
           </div>
           SkillSwap
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-0.5 md:flex">
           {links.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:bg-accent ${
+              className={`relative rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:bg-accent ${
                 location.pathname === link.to
                   ? "text-primary"
-                  : "text-muted-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {link.label}
+              {location.pathname === link.to && (
+                <motion.div
+                  layoutId="navbar-indicator"
+                  className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                />
+              )}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           <Link to="/login">
             <Button variant="ghost" size="sm">Log in</Button>
           </Link>
@@ -53,7 +73,7 @@ const Navbar = () => {
 
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-foreground"
+          className="rounded-lg p-2 text-foreground hover:bg-accent transition-colors md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -65,20 +85,21 @@ const Navbar = () => {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
             className="overflow-hidden border-t border-border md:hidden"
           >
-            <div className="container flex flex-col gap-2 py-4">
+            <div className="container flex flex-col gap-1 py-4">
               {links.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                  className="rounded-lg px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors"
                 >
                   {link.label}
                 </Link>
               ))}
-              <div className="mt-2 flex flex-col gap-2">
+              <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
                 <Link to="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="ghost" className="w-full">Log in</Button>
                 </Link>
