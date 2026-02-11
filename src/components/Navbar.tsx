@@ -1,6 +1,6 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Menu, X, LogOut, User } from "lucide-react";
+import { ArrowRight, Menu, X, LogOut, LayoutDashboard, MessageSquare, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,6 +9,7 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
   useEffect(() => {
@@ -17,11 +18,25 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const links = [
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const publicLinks = [
     { to: "/", label: "Home" },
     { to: "/explore", label: "Explore" },
     { to: "/why", label: "Why SkillSwap" },
   ];
+
+  const authLinks = [
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/explore", label: "Explore" },
+    { to: "/requests", label: "Requests", icon: Clock },
+    { to: "/chat", label: "Chat", icon: MessageSquare },
+  ];
+
+  const links = user ? authLinks : publicLinks;
 
   return (
     <header
@@ -32,7 +47,7 @@ const Navbar = () => {
       }`}
     >
       <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold text-foreground group">
+        <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 font-display text-xl font-bold text-foreground group">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary transition-transform duration-200 group-hover:scale-110">
             <span className="text-sm font-bold text-primary-foreground">S</span>
           </div>
@@ -68,7 +83,7 @@ const Navbar = () => {
               <span className="text-sm text-muted-foreground">
                 {user.user_metadata?.full_name || user.email}
               </span>
-              <Button variant="ghost" size="sm" onClick={signOut} className="gap-1.5">
+              <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-1.5">
                 <LogOut className="h-3.5 w-3.5" /> Sign out
               </Button>
             </>
@@ -116,7 +131,7 @@ const Navbar = () => {
               ))}
               <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
                 {user ? (
-                  <Button variant="ghost" className="w-full justify-start gap-2" onClick={() => { signOut(); setMobileOpen(false); }}>
+                  <Button variant="ghost" className="w-full justify-start gap-2" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
                     <LogOut className="h-4 w-4" /> Sign out
                   </Button>
                 ) : (

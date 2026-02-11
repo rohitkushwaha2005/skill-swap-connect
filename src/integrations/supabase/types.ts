@@ -14,35 +14,198 @@ export type Database = {
   }
   public: {
     Tables: {
+      messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          receiver_id: string
+          seen: boolean
+          sender_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          receiver_id: string
+          seen?: boolean
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          receiver_id?: string
+          seen?: boolean
+          sender_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          availability: string | null
           avatar_url: string | null
           bio: string | null
           created_at: string
           full_name: string | null
           id: string
+          location: string | null
+          onboarding_completed: boolean | null
+          skill_level: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          availability?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          location?: string | null
+          onboarding_completed?: boolean | null
+          skill_level?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          availability?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          location?: string | null
+          onboarding_completed?: boolean | null
+          skill_level?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      requests: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          receiver_id: string
+          sender_id: string
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          receiver_id: string
+          sender_id: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          receiver_id?: string
+          sender_id?: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          rating: number
+          request_id: string | null
+          reviewed_id: string
+          reviewer_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          request_id?: string | null
+          reviewed_id: string
+          reviewer_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          request_id?: string | null
+          reviewed_id?: string
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skills: {
+        Row: {
+          category: Database["public"]["Enums"]["skill_category"]
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["skill_category"]
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["skill_category"]
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      user_skills: {
+        Row: {
+          created_at: string
+          id: string
+          proficiency: Database["public"]["Enums"]["proficiency_level"]
+          skill_id: string
+          type: Database["public"]["Enums"]["skill_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          proficiency?: Database["public"]["Enums"]["proficiency_level"]
+          skill_id: string
+          type: Database["public"]["Enums"]["skill_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          proficiency?: Database["public"]["Enums"]["proficiency_level"]
+          skill_id?: string
+          type?: Database["public"]["Enums"]["skill_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -52,7 +215,20 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      proficiency_level: "beginner" | "intermediate" | "advanced"
+      request_status: "pending" | "accepted" | "rejected" | "cancelled"
+      skill_category:
+        | "programming"
+        | "design"
+        | "music"
+        | "language"
+        | "business"
+        | "cooking"
+        | "fitness"
+        | "photography"
+        | "writing"
+        | "other"
+      skill_type: "teach" | "learn"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -179,6 +355,22 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      proficiency_level: ["beginner", "intermediate", "advanced"],
+      request_status: ["pending", "accepted", "rejected", "cancelled"],
+      skill_category: [
+        "programming",
+        "design",
+        "music",
+        "language",
+        "business",
+        "cooking",
+        "fitness",
+        "photography",
+        "writing",
+        "other",
+      ],
+      skill_type: ["teach", "learn"],
+    },
   },
 } as const
